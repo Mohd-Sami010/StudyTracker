@@ -1,24 +1,16 @@
 from html import escape
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from core import get_due, get_subjects, mark_revised, get_syllabus
+from fastapi.templating import Jinja2Templates
+
+templates = Jinja2Templates(directory="templates")
 
 app = FastAPI()
 
-@app.get("/", response_class=HTMLResponse)    # runs when you open the page
-def home():
-    page = "<h1>Subjects</h1><ul>"
-    for subject_id, subject in get_subjects():
-        page += f'<li>({subject_id}) {escape(subject)} <a href="/syllabus/{subject_id}">View Syllabus</a></li>'
-    page += "</ul>"
-    page += "<h1>Due today</h1><ul>"
-    for due_date, name, topic_id in get_due():
-        page += f"""<li>{escape(name.capitalize())} since {due_date.date()}
-            <form method="post" action="/revised/{topic_id}" style="display:inline">
-                <button>Revised</button>
-            </form></li>
-        """
-    return page + "</ul>"
+@app.get("/")    # runs when you open the page
+def home(request: Request):
+    return templates.TemplateResponse(request, "home.html", {"due": get_due()})
 
 @app.post("/revised/{topic_id}")
 def revised(topic_id:int):
