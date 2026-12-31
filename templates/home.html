@@ -20,6 +20,12 @@
         <li>Nothing due</li>
         {% endfor %}
     </ul>
+    <h1>Subjects</h1>
+    <ul>
+        {% for id, subject in subjects %}
+        <li>({{id}}) {{subject}} <a href="/syllabus/{{id}}">View syllabus</a> </li>
+        {% endfor%}
+    </ul>
 </body>
 
 </html>
