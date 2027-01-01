@@ -1,28 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ subject }} syllabus</title>
 </head>
+
 <body>
     <a href="/">Back</a>
     <h1>{{ subject }}</h1>
 
     {% for unit_number, topics in units.items() %}
-        <h2>Unit {{ unit_number }}</h2>
-        <ol>
-            {% for name, studied_on in topics %}
-                <li>
-                    {{ name }},
-                    studied {{ studied_on or "not yet" }}
-                </li>
+    <h2>Unit {{ unit_number }}</h2>
+    <ol>
+        {% for id, name, studied_on in topics %}
+        <li>
+            {{ name }},
+            {% if studied_on is none %}
+            <form method="post" action="/studied/{{ id }}" style="display: inline;">
+                <button>Mark Studied</button>
+            </form>
             {% else %}
-                <li>No topics in this unit</li>
-            {% endfor %}
-        </ol>
+            Studied on {{ studied_on }}
+            {% endif %}
+        </li>
+        {% else %}
+        <li>No topics in this unit</li>
+        {% endfor %}
+    </ol>
     {% else %}
-        <p>No units found for this subject.</p>
+    <p>No units found for this subject.</p>
     {% endfor %}
 </body>
+
 </html>

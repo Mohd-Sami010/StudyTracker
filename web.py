@@ -1,7 +1,7 @@
 from html import escape
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from core import get_due, get_subjects, mark_revised, get_syllabus
+from core import get_due, get_subjects, mark_revised, get_syllabus, mark_studied
 from fastapi.templating import Jinja2Templates
 
 templates = Jinja2Templates(directory="templates")
@@ -30,3 +30,8 @@ def syllabus(request: Request, subject_id: int):
             "units":units,
         },
     )
+
+@app.post("/studied/{topic_id}")
+def studied(topic_id:int):
+    mark_studied(topic_id)
+    return RedirectResponse("../", status_code=303)

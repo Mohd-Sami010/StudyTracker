@@ -63,7 +63,14 @@ def get_syllabus(subject_id):
     units_and_topics = {}
     units = db.execute("SELECT id, number FROM unit WHERE subject_id = ?", (subject_id,)).fetchall()
     for unit in units:
-        topics = db.execute("SELECT name, studied_on FROM topic WHERE unit_id = ?", (unit[0],))
+        topics = db.execute("SELECT id, name, studied_on FROM topic WHERE unit_id = ?", (unit[0],))
         units_and_topics[unit[1]] = (topic for topic in topics)
     
     return units_and_topics
+
+def mark_studied(topic_id):
+    db = db = sqlite3.connect("study.db")
+    db.execute("PRAGMA foreign_keys = ON")
+    db.execute("UPDATE topic SET studied_on = ? WHERE id = ?", (datetime.now().date(), topic_id))
+    db.commit()
+    db.close()
