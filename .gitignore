@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment files
+.env
+.env.*
+
+# Local database and backups
+study.db
+backups/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

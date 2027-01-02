@@ -5,34 +5,206 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Study Tracker</title>
+    <style>
+        :root {
+            --bg: #111214;
+            --surface: #1a1b1e;
+            --border: #34363b;
+            --text: #e7e7e7;
+            --muted: #9a9da3;
+            --accent: #4f81c7;
+            --accent-hover: #6293d3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .view-syllabus,
+        .due-today {
+            min-width: 0;
+            padding: 38px;
+        }
+
+        .view-syllabus {
+            flex: 0 0 42%;
+            background: #161719;
+            border-right: 1px solid var(--border);
+        }
+
+        .due-today {
+            flex: 1;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            margin: 24px 0 10px;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin: 0;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .view-syllabus li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .subject-code {
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .subject-name {
+            flex: 1;
+            text-align: left;
+        }
+
+        .view-syllabus a {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .view-syllabus a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        .subject-due {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .subject-due h2 {
+            margin-top: 0;
+        }
+
+        .unit-due {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #292b2f;
+        }
+
+        .unit-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        button {
+            border: 1px solid #6c7179;
+            border-radius: 4px;
+            padding: 7px 11px;
+            background: #2b2d31;
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #35383d;
+        }
+
+        .due-list {
+            margin-top: 8px;
+        }
+
+        .due-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #292b2f;
+            color: #c9cbd0;
+        }
+
+        .nothing-due {
+            color: var(--muted);
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+
+            .view-syllabus,
+            .due-today {
+                width: 100%;
+                padding: 24px;
+            }
+
+            .view-syllabus {
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <h1>Due today</h1>
-    <div>
-        {% for subject_id, subject in due.items() %}
-        <h2>{{ subject.name }}</h2>
-        {% for unit_id, unit in subject.units.items() %}
-        <h3>Unit {{ unit.number }}</h3>
-        <form method="post" action="/revised-unit/{{ unit_id }}" style="display:inline">
-            <button>Revised</button>
-        </form>
+    <div class="view-syllabus">
+        <h1>Syllabus</h1>
         <ul>
-            {% for due_date, name, topic_id in unit.dues %}
-            <li>{{ name }} (since {{ due_date }})</li>
-            {% endfor %}
+            {% for id, subject in subjects %}
+            <li><span class="subject-code">ICT{{id}}</span> <span class="subject-name">{{subject}}</span> <a href="/syllabus/{{id}}">View</a> </li>
+            {% endfor%}
         </ul>
-        {% endfor %}
-        {% else %}
-        <p>Nothing due</p>
-        {% endfor %}
     </div>
-    <h1>Subjects</h1>
-    <ul>
-        {% for id, subject in subjects %}
-        <li>({{id}}) {{subject}} <a href="/syllabus/{{id}}">View syllabus</a> </li>
-        {% endfor%}
-    </ul>
+    <div class="due-today">
+        <h1>Due today</h1>
+        <div>
+            {% for subject_id, subject in due.items() %}
+            <section class="subject-due">
+            <h2>{{ subject.name }}</h2>
+            {% for unit_id, unit in subject.units.items() %}
+            <section class="unit-due">
+            <div class="unit-header">
+            <h3>Unit {{ unit.number }}</h3>
+            <form method="post" action="/revised-unit/{{ unit_id }}" style="display:inline">
+                <button>Revised</button>
+            </form>
+            </div>
+            <ul class="due-list">
+                {% for due_date, name, topic_id in unit.dues %}
+                <li>{{ name }} (since {{ due_date }})</li>
+                {% endfor %}
+            </ul>
+            </section>
+            {% endfor %}
+            </section>
+            {% else %}
+            <p class="nothing-due">Nothing due</p>
+            {% endfor %}
+        </div>
+    </div>
 </body>
 
 </html>

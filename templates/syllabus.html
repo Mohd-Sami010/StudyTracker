@@ -5,33 +5,150 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ subject }} syllabus</title>
+    <style>
+        :root {
+            --bg: #111214;
+            --border: #34363b;
+            --text: #e7e7e7;
+            --muted: #9a9da3;
+            --accent: #4f81c7;
+            --accent-hover: #6293d3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 38px 24px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        main {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .back-link:hover {
+            color: var(--accent-hover);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 28px;
+            font-weight: 600;
+        }
+
+        h2 {
+            color: var(--text);
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .unit {
+            margin-top: 22px;
+            padding: 18px 0 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        ol {
+            list-style-position: inside;
+        }
+
+        .topic {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid #292b2f;
+        }
+
+        .topic-name {
+            flex: 1;
+        }
+
+        .studied {
+            color: var(--muted);
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        button {
+            border: 1px solid #6c7179;
+            border-radius: 4px;
+            padding: 7px 11px;
+            background: #2b2d31;
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #35383d;
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 12px 0;
+        }
+
+        @media (max-width: 620px) {
+            body {
+                padding: 24px 16px;
+            }
+
+            .topic {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <a href="/">Back</a>
+    <main>
+    <a class="back-link" href="/">← Back</a>
     <h1>{{ subject }}</h1>
 
     {% for unit_number, topics in units.items() %}
+    <section class="unit">
     <h2>Unit {{ unit_number }}</h2>
     <ol>
         {% for id, name, studied_on in topics %}
-        <li>
-            {{ name }},
+        <li class="topic">
+            <span class="topic-name">{{ name }}</span>
             {% if studied_on is none %}
             <form method="post" action="/studied/{{ id }}" style="display: inline;">
                 <button>Mark Studied</button>
             </form>
             {% else %}
-            Studied on {{ studied_on }}
+            <span class="studied">Studied on {{ studied_on }}</span>
             {% endif %}
         </li>
         {% else %}
-        <li>No topics in this unit</li>
+        <li class="empty">No topics in this unit</li>
         {% endfor %}
     </ol>
+    </section>
     {% else %}
-    <p>No units found for this subject.</p>
+    <p class="empty">No units found for this subject.</p>
     {% endfor %}
+    </main>
 </body>
 
 </html>

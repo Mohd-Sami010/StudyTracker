@@ -40,7 +40,7 @@ def _get_due_rows():
 
         if due_date.date() <= today:
             dues.append((
-                due_date,
+                due_date.date(),
                 topic_id,
                 name,
                 unit_id,
