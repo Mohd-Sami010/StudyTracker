@@ -9,17 +9,24 @@
 
 <body>
     <h1>Due today</h1>
-    <ul>
-        {% for due_date, name, topic_id in due %}
-        <li>{{ name }} (since {{ due_date }})
-            <form method="post" action="/revised/{{ topic_id }}" style="display:inline">
-                <button>Revised</button>
-            </form>
-        </li>
-        {% else %}
-        <li>Nothing due</li>
+    <div>
+        {% for subject_id, subject in due.items() %}
+        <h2>{{ subject.name }}</h2>
+        {% for unit_id, unit in subject.units.items() %}
+        <h3>Unit {{ unit.number }}</h3>
+        <form method="post" action="/revised-unit/{{ unit_id }}" style="display:inline">
+            <button>Revised</button>
+        </form>
+        <ul>
+            {% for due_date, name, topic_id in unit.dues %}
+            <li>{{ name }} (since {{ due_date }})</li>
+            {% endfor %}
+        </ul>
         {% endfor %}
-    </ul>
+        {% else %}
+        <p>Nothing due</p>
+        {% endfor %}
+    </div>
     <h1>Subjects</h1>
     <ul>
         {% for id, subject in subjects %}
